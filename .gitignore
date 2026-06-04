@@ -1,0 +1,39 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# Frontend build artifacts
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Unreal build artifacts
+**/Binaries/
+**/Intermediate/
+**/DerivedDataCache/
+**/Saved/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.sdf
+*.opensdf
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude tooling
+.claude/
+
+# Unused docs/instructions (not needed to run)
+/CLAUDE.md
+/instructions.txt
+/responses.txt

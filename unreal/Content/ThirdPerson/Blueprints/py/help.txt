@@ -1,0 +1,435 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              UNREAL ENGINE BLUEPRINT SERVER — COMMAND REFERENCE             ║
+║                          Socket: 127.0.0.1:5007                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Every command returns either:
+  OK  ...     → success, followed by result info
+  ERROR ...   → something went wrong, with a description
+
+════════════════════════════════════════════════════════════════════════════════
+ SERVER CONTROL
+════════════════════════════════════════════════════════════════════════════════
+
+  START
+      Activates the server. Must be sent before any other command.
+
+      Example:
+        > START
+        OK Server started
+
+  STOP
+      Deactivates the server. Commands sent after this will return an error
+      until START is sent again.
+
+      Example:
+        > STOP
+        OK Server stopped
+
+════════════════════════════════════════════════════════════════════════════════
+ MESH DISCOVERY
+════════════════════════════════════════════════════════════════════════════════
+
+  GET MESHES [search_path]
+      Scans the Content Browser for all StaticMesh assets and caches them.
+      search_path is optional and defaults to /Game.
+      Returns a comma-separated list of short names you can use in SET MESH.
+
+      Prefixes like SM_, S_, M_ are automatically stripped from the display
+      names, but both the short and original names are accepted by SET MESH.
+
+      Examples:
+        > GET MESHES
+        OK Cube, ChamferCube, CircularBand, Cylinder, Door, DoorFrame, Plane
+
+        > GET MESHES /Game/Meshes
+        OK Cube, Cylinder, Ramp, Sphere
+
+════════════════════════════════════════════════════════════════════════════════
+ BLUEPRINT MANAGEMENT
+════════════════════════════════════════════════════════════════════════════════
+
+  CREATE BLUEPRINT <name> [base_class]
+      Creates a new Blueprint asset and immediately selects it.
+      base_class is optional. Accepted values: Actor (default), Pawn, Character.
+      Saved to: /Game/Blueprints/<name>
+
+      Examples:
+        > CREATE BLUEPRINT BP_House
+        OK Blueprint 'BP_House' created (Actor) → /Game/Blueprints/BP_House
+
+        > CREATE BLUEPRINT BP_Player Character
+        OK Blueprint 'BP_Player' created (Character) → /Game/Blueprints/BP_Player
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SELECT BLUEPRINT <name>
+      Selects a previously created blueprint. All subsequent component
+      commands will target this blueprint.
+
+      Example:
+        > SELECT BLUEPRINT BP_House
+        OK Selected blueprint 'BP_House'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  DELETE BLUEPRINT <name>
+      Permanently deletes the blueprint asset from the Content Browser.
+
+      Example:
+        > DELETE BLUEPRINT BP_House
+        OK Blueprint 'BP_House' deleted
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  LIST BLUEPRINTS
+      Lists all blueprints created in the current session.
+
+      Example:
+        > LIST BLUEPRINTS
+        OK BP_House, BP_Player, BP_Enemy
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  INFO
+      Shows the currently selected blueprint and its Content Browser path.
+
+      Example:
+        > INFO
+        OK Selected: 'BP_House'  Path: /Game/Blueprints/BP_House
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  COMPILE
+      Compiles and saves the currently selected blueprint.
+      Always do this after you are finished making changes.
+
+      Example:
+        > COMPILE
+        OK Blueprint 'BP_House' compiled and saved → /Game/Blueprints/BP_House
+
+════════════════════════════════════════════════════════════════════════════════
+ COMPONENT MANAGEMENT
+════════════════════════════════════════════════════════════════════════════════
+
+  All component commands operate on the currently selected blueprint.
+  Use SELECT BLUEPRINT or CREATE BLUEPRINT to set the active blueprint first.
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD COMPONENT StaticMesh <comp_name>
+      Adds a StaticMeshComponent to the selected blueprint.
+      comp_name is your chosen identifier for this component.
+
+      Example:
+        > ADD COMPONENT StaticMesh Wall
+        OK StaticMeshComponent 'Wall' added to 'BP_House'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SET MESH <comp_name> <mesh_name | /Full/Path>
+      Assigns a static mesh to a component.
+      Accepts:
+        - A short name from GET MESHES         →  Cube
+        - The original asset name              →  SM_Cube
+        - A full content-browser path          →  /Game/Meshes/SM_Cube
+
+      Examples:
+        > SET MESH Wall Cube
+        OK Mesh 'Cube' set on 'Wall'
+
+        > SET MESH Wall SM_Cube
+        OK Mesh 'SM_Cube' set on 'Wall'
+
+        > SET MESH Wall /Game/Meshes/SM_Cube
+        OK Mesh '/Game/Meshes/SM_Cube' set on 'Wall'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SET LOCATION <comp_name> <x> <y> <z>
+      Sets the relative location (in cm) of a component.
+
+      Example:
+        > SET LOCATION Wall 100 0 50
+        OK Location (100.0, 0.0, 50.0) set on 'Wall'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SET ROTATION <comp_name> <pitch> <yaw> <roll>
+      Sets the relative rotation (in degrees) of a component.
+
+      Example:
+        > SET ROTATION Wall 0 90 0
+        OK Rotation (0.0, 90.0, 0.0) set on 'Wall'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SET SCALE <comp_name> <x> <y> <z>
+      Sets the relative scale of a component.
+      (1 1 1 = default size, 2 2 2 = double size)
+
+      Example:
+        > SET SCALE Wall 2 0.5 1
+        OK Scale (2.0, 0.5, 1.0) set on 'Wall'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  DELETE COMPONENT <comp_name>
+      Removes a component from the selected blueprint.
+
+      Example:
+        > DELETE COMPONENT Wall
+        OK Component 'Wall' deleted from 'BP_House'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  LIST COMPONENTS
+      Lists all components in the currently selected blueprint.
+
+      Example:
+        > LIST COMPONENTS
+        OK DefaultSceneRoot, Wall, Roof, Floor
+
+════════════════════════════════════════════════════════════════════════════════
+ FULL WORKFLOW EXAMPLE
+════════════════════════════════════════════════════════════════════════════════
+
+  -- 1. Start the server
+  > START
+  OK Server started
+
+  -- 2. Discover available meshes
+  > GET MESHES
+  OK Cube, Cylinder, Door, DoorFrame, Plane, Ramp
+
+  -- 3. Create a blueprint
+  > CREATE BLUEPRINT BP_House
+  OK Blueprint 'BP_House' created (Actor) → /Game/Blueprints/BP_House
+
+  -- 4. Add and configure a floor
+  > ADD COMPONENT StaticMesh Floor
+  OK StaticMeshComponent 'Floor' added to 'BP_House'
+  > SET MESH Floor Plane
+  OK Mesh 'Plane' set on 'Floor'
+  > SET SCALE Floor 5 5 1
+  OK Scale (5.0, 5.0, 1.0) set on 'Floor'
+
+  -- 5. Add and configure a wall
+  > ADD COMPONENT StaticMesh FrontWall
+  OK StaticMeshComponent 'FrontWall' added to 'BP_House'
+  > SET MESH FrontWall Cube
+  OK Mesh 'Cube' set on 'FrontWall'
+  > SET LOCATION FrontWall 0 250 150
+  OK Location (0.0, 250.0, 150.0) set on 'FrontWall'
+  > SET SCALE FrontWall 5 0.2 3
+  OK Scale (5.0, 0.2, 3.0) set on 'FrontWall'
+
+  -- 6. Add a door
+  > ADD COMPONENT StaticMesh MainDoor
+  OK StaticMeshComponent 'MainDoor' added to 'BP_House'
+  > SET MESH MainDoor Door
+  OK Mesh 'Door' set on 'MainDoor'
+  > SET LOCATION MainDoor 0 248 100
+  OK Location (0.0, 248.0, 100.0) set on 'MainDoor'
+
+  -- 7. Check what we have
+  > LIST COMPONENTS
+  OK DefaultSceneRoot, Floor, FrontWall, MainDoor
+
+  -- 8. Compile and save
+  > COMPILE
+  OK Blueprint 'BP_House' compiled and saved → /Game/Blueprints/BP_House
+
+════════════════════════════════════════════════════════════════════════════════
+ NOTES
+════════════════════════════════════════════════════════════════════════════════
+
+  - Component names are case-sensitive: 'Wall' and 'wall' are different.
+  - GET MESHES must be called at least once before using short mesh names.
+    Full /Game/... paths always work without calling GET MESHES first.
+  - COMPILE must be called after changes for them to take effect in the editor.
+  - If Unreal is restarted, run server.py again and recreate your session.
+    Blueprints saved to /Game/Blueprints/ persist across restarts, but the
+    in-memory registry (blueprints list, component names) does not.
+  - All units follow Unreal Engine conventions:
+      Locations  → centimetres (cm)
+      Rotations  → degrees
+      Scale      → multiplier (1.0 = original size)
+
+
+════════════════════════════════════════════════════════════════════════════════
+ FUNCTION MANAGEMENT
+════════════════════════════════════════════════════════════════════════════════
+
+  CREATE FUNCTION <fn_name>
+      Creates a new function graph inside the selected blueprint and selects it.
+
+      Example:
+        > CREATE FUNCTION InitHouse
+        OK Function 'InitHouse' created in 'BP_House' and selected
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  SELECT FUNCTION <fn_name>
+      Sets the active function for ADD NODE / ADD INPUT / ADD OUTPUT / CONNECT.
+
+      Example:
+        > SELECT FUNCTION InitHouse
+        OK Selected function 'InitHouse'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  DELETE FUNCTION <fn_name>
+      Removes the function graph from the selected blueprint.
+
+      Example:
+        > DELETE FUNCTION InitHouse
+        OK Function 'InitHouse' deleted
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  LIST FUNCTIONS
+      Lists all function graphs in the currently selected blueprint.
+
+      Example:
+        > LIST FUNCTIONS
+        OK InitHouse, ResetScore, OnGameStart
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD INPUT <fn_name> <param_name> <type>
+      Adds an input parameter pin to a function.
+      Supported types: bool, int, float, string, vector
+
+      Example:
+        > ADD INPUT InitHouse RoomCount int
+        OK Input 'RoomCount: int' added to 'InitHouse'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD OUTPUT <fn_name> <param_name> <type>
+      Adds an output (return) parameter pin to a function.
+      Supported types: bool, int, float, string, vector
+
+      Example:
+        > ADD OUTPUT InitHouse Success bool
+        OK Output 'Success: bool' added to 'InitHouse'
+
+════════════════════════════════════════════════════════════════════════════════
+ NODE EDITING  (requires SELECT FUNCTION first)
+════════════════════════════════════════════════════════════════════════════════
+
+  ADD NODE PrintString [message]
+      Adds a Print String node. Default message is "Hello".
+      Prefix message with $ to reference a function input variable.
+      Returns a label you use in CONNECT.
+
+      Examples:
+        > ADD NODE PrintString HelloWorld
+        OK PrintString node added as 'PrintString_2'
+
+        > ADD NODE PrintString $MyInputParam
+        OK PrintString node added as 'PrintString_3'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD NODE SetVariable <var_name> <type> <default_value>
+      Creates a blueprint variable and adds a Set node for it.
+      Supported types: bool, int, float, string, vector
+
+      Examples:
+        > ADD NODE SetVariable Score int 0
+        OK SetVariable node added as 'Set_Score'
+
+        > ADD NODE SetVariable PlayerName string DefaultPlayer
+        OK SetVariable node added as 'Set_PlayerName'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD NODE GetVariable <var_name>
+      Adds a Get node for an existing variable (must exist via SetVariable).
+
+      Example:
+        > ADD NODE GetVariable Score
+        OK GetVariable node added as 'Get_Score'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  ADD NODE Return
+      Adds an explicit Return node to the function.
+
+      Example:
+        > ADD NODE Return
+        OK Return node added as 'Return'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  CONNECT <from_node> <from_pin> <to_node> <to_pin>
+      Wires an output pin of one node to an input pin of another.
+      Node labels come from the ADD NODE responses and LIST NODES.
+      Pin names are the internal Unreal pin identifiers (case-insensitive).
+
+      Common pin names:
+        exec          → execution flow (then / input exec)
+        InString      → the string input on PrintString
+        Value         → value output on GetVariable nodes
+        <var_name>    → value input on SetVariable nodes
+
+      Examples:
+        > CONNECT Get_Score Value PrintString_2 InString
+        OK Connected 'Get_Score.Value' → 'PrintString_2.InString'
+
+        > CONNECT PrintString_2 then Return exec
+        OK Connected 'PrintString_2.then' → 'Return.exec'
+
+  ─────────────────────────────────────────────────────────────────────────────
+
+  LIST NODES
+      Lists all nodes in the currently selected function graph.
+
+      Example:
+        > LIST NODES
+        OK FunctionEntry, Set_Score, Get_Score, PrintString_2, Return
+
+════════════════════════════════════════════════════════════════════════════════
+ FUNCTION WORKFLOW EXAMPLE
+════════════════════════════════════════════════════════════════════════════════
+
+  -- Create a blueprint and a function
+  > CREATE BLUEPRINT BP_GameManager
+  OK Blueprint 'BP_GameManager' created (Actor) → /Game/Blueprints/BP_GameManager
+
+  > CREATE FUNCTION ResetScore
+  OK Function 'ResetScore' created in 'BP_GameManager' and selected
+
+  -- Add a parameter
+  > ADD INPUT ResetScore StartValue int
+  OK Input 'StartValue: int' added to 'ResetScore'
+
+  -- Add nodes
+  > ADD NODE SetVariable Score int 0
+  OK SetVariable node added as 'Set_Score'
+
+  > ADD NODE GetVariable Score
+  OK GetVariable node added as 'Get_Score'
+
+  > ADD NODE PrintString $Score
+  OK PrintString node added as 'PrintString_2'
+
+  > ADD NODE Return
+  OK Return node added as 'Return'
+
+  -- Wire nodes together
+  > CONNECT Get_Score Value PrintString_2 InString
+  OK Connected 'Get_Score.Value' → 'PrintString_2.InString'
+
+  > CONNECT PrintString_2 then Return exec
+  OK Connected 'PrintString_2.then' → 'Return.exec'
+
+  -- Check what we built
+  > LIST NODES
+  OK FunctionEntry, Set_Score, Get_Score, PrintString_2, Return
+
+  -- Compile
+  > COMPILE
+  OK Blueprint 'BP_GameManager' compiled and saved → /Game/Blueprints/BP_GameManager

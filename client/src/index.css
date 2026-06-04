@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-panel;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-sm;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
+  }
+}
+
+/* React Flow base styles override for dark theme */
+.react-flow__background {
+  background-color: theme('colors.panel') !important;
+}
+.react-flow__controls button {
+  background-color: theme('colors.panel') !important;
+  border-color: theme('colors.border') !important;
+  color: theme('colors.text') !important;
+}
+.react-flow__minimap {
+  background-color: theme('colors.panel') !important;
+}
